@@ -185,3 +185,36 @@ class TestSuggestEndpoint:
             codes = [client.post(url(practitioner), {"message": "mardi"}, format="json").status_code for _ in range(11)]
         assert codes[:10] == [200] * 10
         assert codes[10] == 429
+
+    def test_forged_forwarded_for_does_not_bypass_the_limit(self, practitioner):
+        # Nginx ajoute la vraie adresse à la fin ; le début est fourni par le visiteur.
+        client = APIClient()
+        with patch(LLM, return_value={**NONE_PREFS, "weekdays": [1]}):
+            codes = [
+                client.post(
+                    url(practitioner), {"message": "mardi"}, format="json",
+                    HTTP_X_FORWARDED_FOR=f"192.0.2.{i}, 203.0.113.7",
+                ).status_code
+                for i in range(11)
+            ]
+        assert codes[10] == 429
+
+    def test_matching_slot_beyond_400_other_slots_is_found(self, practitioner):
+        from apps.appointments.models import TimeSlot
+        tuesday = next_weekday(1, min_days=10)
+        first = timezone.now() + timedelta(hours=1)
+        TimeSlot.objects.bulk_create([
+            TimeSlot(
+                practitioner=practitioner,
+                start_time=first + timedelta(minutes=10 * i),
+                end_time=first + timedelta(minutes=10 * i + 10),
+            )
+            for i in range(450)
+        ])
+        match = make_slot(practitioner, tuesday, 14)
+
+        prefs = {**NONE_PREFS, "date_from": tuesday.isoformat(), "date_to": tuesday.isoformat()}
+        with patch(LLM, return_value=prefs):
+            res = APIClient().post(url(practitioner), {"message": "ce mardi"}, format="json")
+
+        assert match.id in [s["id"] for s in res.data["slots"]]

@@ -246,7 +246,7 @@ function renderStep1() {
         <input id="aiText" type="text" maxlength="300" value="${esc(state.ai.text)}" placeholder="Ex. : un mardi après-midi la semaine prochaine" />
         <button class="ai-btn" id="aiBtn" ${state.ai.loading ? 'disabled' : ''}>${state.ai.loading ? 'Recherche…' : 'Trouver'}</button>
       </div>
-      <p class="ai-hint">Indiquez uniquement des jours ou des horaires, pas d'information de santé. Vous pouvez aussi choisir dans le calendrier ci-dessous.</p>
+      <p class="ai-hint">Indiquez uniquement des jours ou des horaires, pas d'information de santé. Votre phrase est analysée par un prestataire d'IA (<a href="/politique-de-confidentialite/" target="_blank" rel="noopener">en savoir plus</a>). Vous pouvez aussi choisir dans le calendrier ci-dessous.</p>
       ${state.ai.error ? `<div class="error-msg" style="margin-top:0.75rem;">${esc(state.ai.error)}</div>` : ''}
       ${state.ai.slots ? `
         <div class="ai-result">

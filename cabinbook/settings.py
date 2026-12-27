@@ -111,6 +111,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.accounts.authentication.CookieJWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
+    # Nombre de proxys de confiance devant Django (Nginx) : la limitation de débit
+    # ignore ainsi les adresses X-Forwarded-For ajoutées par le visiteur.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "1")),
 }
 
 SIMPLE_JWT = {

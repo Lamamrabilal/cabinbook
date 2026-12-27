@@ -208,7 +208,9 @@ def suggest_slots(practitioner, message):
     now = timezone.now()
     today = now.astimezone(PARIS).date()
     prefs = parse_preferences(_call_llm(message, today), today)
+    horizon_end = datetime.combine(today + timedelta(days=MAX_RANGE_DAYS + 1), time.min, tzinfo=PARIS)
     candidates = TimeSlot.objects.filter(
-        practitioner=practitioner, is_available=True, start_time__gte=now,
-    ).order_by("start_time")[:400]
-    return prefs, filter_slots(candidates, prefs)
+        practitioner=practitioner, is_available=True, start_time__gte=now, start_time__lt=horizon_end,
+    ).order_by("start_time")
+    # Pas de plafond avant filtrage : filter_slots s'arrête dès qu'il a assez de résultats.
+    return prefs, filter_slots(candidates.iterator(), prefs)
