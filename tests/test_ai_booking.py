@@ -218,3 +218,10 @@ class TestSuggestEndpoint:
             res = APIClient().post(url(practitioner), {"message": "ce mardi"}, format="json")
 
         assert match.id in [s["id"] for s in res.data["slots"]]
+
+
+@pytest.mark.parametrize("key,expected", [("", "false"), ("cle-de-test", "true")])
+def test_search_field_only_offered_when_key_configured(client, settings, key, expected):
+    settings.ANTHROPIC_API_KEY = key
+    response = client.get("/book/un-praticien/")
+    assert f"const AI_ENABLED = {expected};" in response.content.decode()

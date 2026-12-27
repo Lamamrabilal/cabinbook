@@ -110,6 +110,7 @@
 
 <script>
 const API_BASE = window.location.origin;
+const AI_ENABLED = {{ ai_enabled|yesno:"true,false" }};
 const slug = window.location.pathname.split('/').filter(Boolean)[1];
 
 let state = {
@@ -240,6 +241,7 @@ function renderStep1() {
     ${renderPractitionerCard()}
     ${renderStepper()}
     ${state.error ? `<div class="error-msg">${state.error}</div>` : ''}
+    ${AI_ENABLED ? `
     <div class="form-card ai-card">
       <p class="section-title">Décrivez quand vous êtes disponible</p>
       <div class="ai-row">
@@ -257,6 +259,7 @@ function renderStep1() {
             : `<p class="no-slots">Aucun créneau ne correspond. Essayez un autre moment ou utilisez le calendrier.</p>`}
         </div>` : ''}
     </div>
+    ` : ''}
     <div class="form-card">
       <p class="section-title">Choisissez une date</p>
       <div class="calendar-nav">
