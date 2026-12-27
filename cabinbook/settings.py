@@ -111,6 +111,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.accounts.authentication.CookieJWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
+    # Nombre de proxys de confiance devant Django (Nginx) : la limitation de débit
+    # ignore ainsi les adresses X-Forwarded-For ajoutées par le visiteur.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "1")),
 }
 
 SIMPLE_JWT = {
@@ -126,6 +129,11 @@ STRIPE_PRICES = {
     "pro": os.getenv("STRIPE_PRICE_PRO"),
     "cabinet": os.getenv("STRIPE_PRICE_CABINET"),
 }
+
+# IA — réservation en langage naturel (API Claude). Sans clé, la fonctionnalité
+# est désactivée (503) et la page de réservation fonctionne normalement.
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
 
 # Twilio (SMS + WhatsApp)
 TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID")
