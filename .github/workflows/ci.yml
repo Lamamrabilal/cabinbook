@@ -44,6 +44,8 @@ jobs:
       POSTGRES_HOST: localhost
       REDIS_URL: redis://localhost:6379/0
       STRIPE_SECRET_KEY: sk_test_fake
+      # Clé Fernet factice, réservée aux tests de la CI
+      FIELD_ENCRYPTION_KEY: "Lq2DOYcZExbq_jcaTYaUfqHFOc_cfE5gOxT5cduFEPQ="
       DEBUG: "True"
 
     steps:
